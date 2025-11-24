@@ -5,14 +5,74 @@ public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
 
-    public Sudoku()
+    public Sudoku(int size)
 	{
 		Boxes = new Box[3, 3];
 	}
 
-	public bool Evaluate()
+	public int Evaluate()
 	{
-		throw new NotImplementedException();
+		int score = 0;
+		for(int i = 0; i < 9; i++)
+		{
+			score += EvaluateRow(i);
+			score += EvaluateColumn(i);
+		}
+
+		return score;
+	}
+
+    //Zero indexed
+    public int EvaluateRow(int row)
+	{
+        Func<int, Box[]> getBox = (i) => new Box[] { Boxes[1, i], Boxes[2, i], Boxes[3, i] };
+		Func<Box, int, Square[]> getSquaresInBox = (box, i) => box.GetRow(i);
+		return EvaluateUnit(row, getBox, getSquaresInBox);
+	}
+
+    //Zero indexed
+    public int EvaluateColumn(int column)
+	{
+        Func<int, Box[]> getBox = (i) => new Box[] { Boxes[1, i], Boxes[2, i], Boxes[3, i] };
+        Func<Box, int, Square[]> getSquaresInBox = (box, i) => box.GetColomn(i);
+        return EvaluateUnit(column, getBox, getSquaresInBox);
+    }
+
+	//Zero indexed
+	private int EvaluateUnit(int index, Func<int, Box[]> getBox, Func<Box, int, Square[]> getSquaresInBox)
+	{
+		int boxIndex = index / 3;
+		int unitIndex = (index % 3) - 1;
+		Box[] boxesInUnit = new Box[3];
+		List<Square> squares = new();
+
+		boxesInUnit = getBox(boxIndex);
+		
+		foreach(Box box in boxesInUnit)
+		{
+			squares.Concat(getSquaresInBox(box, unitIndex));
+		}
+
+		return EvaluateUnitSquares(squares.ToArray());	
+	}
+	private int EvaluateUnitSquares(Square[] squares)
+	{
+		int score = 0;
+		
+		List<int> doubles = new();
+		foreach(Square square in squares)
+		{
+			int value = square.value;
+			if(value != 0 && !doubles.Contains(value))
+			{
+				doubles.Add(value);
+			} else
+			{
+				score++;
+			}
+		}
+
+		return score;
 	}
 }
 
@@ -36,14 +96,15 @@ public class Box
 	//Zero indexed
 	public Square[] GetRow(int row)
 	{
-		Func<int, Coord[]> f = (i) => new Coord[] { new Coord(i, 0), new Coord(i, 1), new Coord(i, 2) };
-		return GetSquares(row, f);
+		Func<int, Coord[]> getCoords = (i) => new Coord[] { new Coord(i, 0), new Coord(i, 1), new Coord(i, 2) };
+		return GetSquares(row, getCoords);
 	}
 
-	public Square[] GetColomn(int column)
+    //Zero indexed
+    public Square[] GetColomn(int column)
 	{
-        Func<int, Coord[]> f = (i) => new Coord[] { new Coord(0, i), new Coord(1, i), new Coord(2, i) };
-		return GetSquares(column, f); 
+        Func<int, Coord[]> getCoords = (i) => new Coord[] { new Coord(0, i), new Coord(1, i), new Coord(2, i) };
+		return GetSquares(column, getCoords); 
     }
 
 	private Square[] GetSquares(int i, Func<int, Coord[]> f)
@@ -51,6 +112,7 @@ public class Box
 		Coord[] indexes = f(i);
 		return indexes.Select(n => Numbers[n.x, n.y]).ToArray();
 	}
+
 }
 
 //A single square in a box
@@ -62,9 +124,15 @@ public struct Square
 		this.isFixed = isFixed;
     }
 
+	public Square()
+	{
+		value = 0;
+		isFixed = false;
+	}
+
 	public void SetValue(int value)
 	{
-		if (!this.isFixed) this.value = value;
+		if (!isFixed) this.value = value;
 		else throw new Exception("A fixed value should not be changed");
 	}
 
