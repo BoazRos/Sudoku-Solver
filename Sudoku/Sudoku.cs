@@ -20,4 +20,15 @@ public class Box
 	{
 
 	}
+
+	public void Switch(coord posA, coord posB)
+	{
+		int temp = Numbers.[posA.x, posB.y]
+		Numbrsf 
+	}
+}
+
+struct coord
+{
+	int x, y;
 }
