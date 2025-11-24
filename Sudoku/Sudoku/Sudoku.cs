@@ -149,6 +149,7 @@ public struct Square
 		this.isFixed = isFixed;
     }
 
+	//Zero is used for an empty value
 	public Square()
 	{
 		value = 0;
