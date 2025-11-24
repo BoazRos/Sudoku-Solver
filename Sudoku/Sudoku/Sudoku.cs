@@ -5,7 +5,7 @@ public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
 
-    public Sudoku(int size)
+	public Sudoku(int size)
 	{
 		Boxes = new Box[3, 3];
 	}
@@ -13,13 +13,22 @@ public class Sudoku
 	public int Evaluate()
 	{
 		int score = 0;
-		for(int i = 0; i < 9; i++)
+		for (int i = 0; i < 9; i++)
 		{
 			score += EvaluateRow(i);
 			score += EvaluateColumn(i);
 		}
 
 		return score;
+	}
+
+	public void FillRandom()
+	{
+        Box[] allBoxes = Boxes.Cast<Box>().ToArray();
+        foreach(Box box in allBoxes)
+		{
+			box.FillRandom();
+		}
 	}
 
     //Zero indexed
@@ -79,19 +88,36 @@ public class Sudoku
 //3x3 box that has to contain al 9 numbers
 public class Box
 {
-	public Square[,] Numbers { get; set; }
+	public Square[,] Squares { get; set; }
 
 	public Box()
 	{
-		Numbers = new Square[3, 3];
+		Squares = new Square[3, 3];
     }	
 
 	public void Switch(Coord posA, Coord posB)
 	{
-		Square temp = Numbers[posA.x, posB.y];
-		Numbers[posA.x, posA.y] = Numbers[posB.x, posB.y];
-		Numbers[posB.x, posB.y] = temp;
+		Square temp = Squares[posA.x, posB.y];
+		Squares[posA.x, posA.y] = Squares[posB.x, posB.y];
+		Squares[posB.x, posB.y] = temp;
     }
+
+	public void FillRandom()
+	{
+		Random random = new();
+		Square[] allSquares = Squares.Cast<Square>().ToArray();
+		int[] usedNumbers = allSquares.Select(n => n.value).ToArray();
+		Queue<int> availableNumbers = new (
+									Enumerable.Range(1, 9)
+									.Where(n => !usedNumbers
+									.Contains(n))
+									.OrderBy(x => random.Next()));
+
+		foreach(Square square in allSquares)
+		{
+			if (square.value == 0) square.SetValue(availableNumbers.Dequeue());
+		}
+	}
 
 	//Zero indexed
 	public Square[] GetRow(int row)
@@ -110,9 +136,8 @@ public class Box
 	private Square[] GetSquares(int i, Func<int, Coord[]> f)
 	{
 		Coord[] indexes = f(i);
-		return indexes.Select(n => Numbers[n.x, n.y]).ToArray();
+		return indexes.Select(n => Squares[n.x, n.y]).ToArray();
 	}
-
 }
 
 //A single square in a box
