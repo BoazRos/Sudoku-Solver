@@ -5,9 +5,21 @@ public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
 
-	public Sudoku(int size)
+	public Sudoku()
 	{
 		Boxes = new Box[3, 3];
+	}
+
+	public Sudoku(int[][] sudokuInNumbers)
+	{
+		Boxes = new Box[3, 3];
+        for (int i = 0; i < 3; i++)
+		{
+			for (int j = 0; j < 3; j++)
+			{ 
+				Boxes[i, j] = new Box(sudokuInNumbers[i * 3 + j]);
+            }
+		}
 	}
 
 	public int Evaluate()
@@ -93,7 +105,22 @@ public class Box
 	public Box()
 	{
 		Squares = new Square[3, 3];
-    }	
+    }
+
+	public Box(int[] values)
+	{
+		Squares = new Square[3, 3];
+        
+		for(int i = 0; i < 3; i++)
+		{
+			for(int j = 0; j < 3; j++)
+			{
+				int value = values[i * 3 + j];
+				bool isFixed = value != 0;
+				Squares[i, j] = new Square(value, isFixed);
+			}
+		}	
+	}
 
 	public void Switch(Coord posA, Coord posB)
 	{
