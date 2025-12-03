@@ -1,4 +1,4 @@
-﻿public  class SudokuBuilder
+﻿public class SudokuBuilder
 {
     //We expect a string of text with a single line of 81 digits (0-9), where 0 represents an empty square. Left to right, top to bottom for echt Box.
     public Sudoku BuildSudokuFromText(string text)
@@ -22,6 +22,11 @@
         }
 
         return new Sudoku(numbersPerBox);
+    }
+
+    public Sudoku CreateEmpty()
+    {
+        return new Sudoku();
     }
 }
 

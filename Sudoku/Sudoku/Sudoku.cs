@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Data.Common;
+using System.Linq;
 
 //A intire sudoku with 9 boxes
 public class Sudoku
@@ -7,12 +8,11 @@ public class Sudoku
 
 	public Sudoku()
 	{
-		Boxes = new Box[3, 3];
+		FillEmpty();
 	}
-
 	public Sudoku(int[][] sudokuInNumbers)
 	{
-		Boxes = new Box[3, 3];
+		FillEmpty();
         for (int i = 0; i < 3; i++)
 		{
 			for (int j = 0; j < 3; j++)
@@ -43,43 +43,58 @@ public class Sudoku
 		}
 	}
 
+	public void FillEmpty()
+	{
+        Boxes = new Box[3, 3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                Boxes[i, j] = new Box();
+                Boxes[i, j].FillEmpty();
+            }
+        }
+    }
+
     //Zero indexed
     public int EvaluateRow(int row)
 	{
-        Func<int, Box[]> getBox = (i) => new Box[] { Boxes[1, i], Boxes[2, i], Boxes[3, i] };
+        int boxRow = row / 3;
+        Box[] boxes = new Box[] { Boxes[boxRow, 0], Boxes[boxRow, 1], Boxes[boxRow, 2] };
 		Func<Box, int, Square[]> getSquaresInBox = (box, i) => box.GetRow(i);
-		return EvaluateUnit(row, getBox, getSquaresInBox);
+		return EvaluateUnit(row, boxes, getSquaresInBox);
 	}
 
     //Zero indexed
     public int EvaluateColumn(int column)
 	{
-        Func<int, Box[]> getBox = (i) => new Box[] { Boxes[1, i], Boxes[2, i], Boxes[3, i] };
+        int boxColum = column / 3;
+        Box[] boxes = new Box[] { Boxes[0, boxColum], Boxes[1, boxColum], Boxes[2, boxColum] };
         Func<Box, int, Square[]> getSquaresInBox = (box, i) => box.GetColomn(i);
-        return EvaluateUnit(column, getBox, getSquaresInBox);
+        return EvaluateUnit(column, boxes, getSquaresInBox);
     }
 
 	//Zero indexed
-	private int EvaluateUnit(int index, Func<int, Box[]> getBox, Func<Box, int, Square[]> getSquaresInBox)
+	private int EvaluateUnit(int index, Box[] boxes, Func<Box, int, Square[]> getSquaresInBox)
 	{
-		int boxIndex = index / 3;
-		int unitIndex = (index % 3) - 1;
-		Box[] boxesInUnit = new Box[3];
-		List<Square> squares = new();
+		int unitIndex = index % 3;
+        Square[] squares = new Square[0];
 
-		boxesInUnit = getBox(boxIndex);
-		
-		foreach(Box box in boxesInUnit)
-		{
-			squares.Concat(getSquaresInBox(box, unitIndex));
+		foreach(Box box in boxes)
+        {
+            Square[] squaresInBox = getSquaresInBox(box, unitIndex);
+            squares = squares.Concat(squaresInBox).ToArray();
 		}
 
-		return EvaluateUnitSquares(squares.ToArray());	
+		return EvaluateUnitSquares(squares);	
 	}
 	private int EvaluateUnitSquares(Square[] squares)
 	{
 		int score = 0;
 		
+		//Testing
+
 		List<int> doubles = new();
 		foreach(Square square in squares)
 		{
@@ -90,6 +105,7 @@ public class Sudoku
 			} else
 			{
 				score++;
+		        Console.WriteLine(string.Join(", ", squares.Select(s => s.value)));
 			}
 		}
 
@@ -146,41 +162,52 @@ public class Box
 		}
 	}
 
+	public void FillEmpty()
+	{
+		for(int i = 0; i < 3; i++)
+		{
+			for(int j = 0; j < 3; j++)
+			{
+				if(Squares[i, j].value == 0)
+				{
+					Squares[i, j] = new Square();
+				}
+			}
+        }
+    }
+
 	//Zero indexed
 	public Square[] GetRow(int row)
 	{
-		Func<int, Coord[]> getCoords = (i) => new Coord[] { new Coord(i, 0), new Coord(i, 1), new Coord(i, 2) };
-		return GetSquares(row, getCoords);
-	}
+        return new Square[] { Squares[row, 0], Squares[row, 1], Squares[row, 2] };
+    }
 
     //Zero indexed
     public Square[] GetColomn(int column)
-	{
-        Func<int, Coord[]> getCoords = (i) => new Coord[] { new Coord(0, i), new Coord(1, i), new Coord(2, i) };
-		return GetSquares(column, getCoords); 
+    {
+        return new Square[] { Squares[0, column], Squares[1, column], Squares[2, column] };
     }
-
-	private Square[] GetSquares(int i, Func<int, Coord[]> f)
-	{
-		Coord[] indexes = f(i);
-		return indexes.Select(n => Squares[n.x, n.y]).ToArray();
-	}
 }
 
 //A single square in a box
 public struct Square
 {
-	public Square(int value, bool isFixed)
-	{
-		this.value = value;
-		this.isFixed = isFixed;
-    }
 
 	//Zero is used for an empty value
 	public Square()
 	{
 		value = 0;
 		isFixed = false;
+	}
+
+	public Square(int value, bool isFixed)
+	{
+		this.value = value;
+		this.isFixed = isFixed;
+    }
+	public Square(int value) : this(value, true)
+	{
+		this.value = value;
 	}
 
 	public void SetValue(int value)
