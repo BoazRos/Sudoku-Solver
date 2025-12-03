@@ -143,21 +143,25 @@ public class Box
     }
 
 	public void FillRandom()
-	{
-		Random random = new();
-		Square[] allSquares = Squares.Cast<Square>().ToArray();
+    {
+        Random random = new();
+        Square[] allSquares = GetRow(0).Concat(GetRow(1).Concat(GetRow(2))).ToArray();
 		int[] usedNumbers = allSquares.Select(n => n.value).ToArray();
 		Queue<int> availableNumbers = new (
 									Enumerable.Range(1, 9)
-									.Where(n => !usedNumbers
-									.Contains(n))
+									.Where(n => !usedNumbers.Contains(n))
 									.OrderBy(x => random.Next()));
 
-		foreach(Square square in allSquares)
-		{
-			if (square.value == 0) square.SetValue(availableNumbers.Dequeue());
-		}
-	}
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+			    if (Squares[i, j].value == 0) Squares[i, j].SetValue(availableNumbers.Dequeue());
+            }
+        }
+		
+
+    }
 
 	public void FillEmpty()
 	{

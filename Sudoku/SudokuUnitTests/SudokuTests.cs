@@ -45,5 +45,45 @@ namespace SudokuUnitTests
 
             Assert.IsTrue(sudoku.Evaluate() == expected);
         }
+
+        [Test]
+        public void TestSudokuFillRandom()
+        {
+            SudokuBuilder builder = new SudokuBuilder();
+            Sudoku sudoku = builder.CreateEmpty();
+            sudoku.FillRandom();
+
+            Dictionary<int, int> numberCounts = new Dictionary<int, int>();
+
+            for (int i = 0; i < 10; i++)
+            {
+                numberCounts[i] = 0;
+            }
+
+            // Count occurrences of each number in the Sudoku
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    for (int k = 0; k < 3; k++)
+                    {
+                        for (int l = 0; l < 3; l++)
+                        {
+                            numberCounts[sudoku.Boxes[i, j].Squares[k, l].value]++;
+                        }
+                    }
+                }
+            }
+
+            //CHeck if each number occurs 9 times and zero 0 times
+            bool allNumbersCorrect = numberCounts[0] == 0;
+
+            for (int i = 1; i < 10; i++) {
+                allNumbersCorrect = numberCounts[i] == 9 && allNumbersCorrect;
+                TestContext.WriteLine($"Number {i} occurs {numberCounts[i]} times.");
+            }
+
+            Assert.IsTrue(allNumbersCorrect);
+        }
     }
 }
