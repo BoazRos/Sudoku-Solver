@@ -92,9 +92,7 @@ public class Sudoku
 	private int EvaluateUnitSquares(Square[] squares)
 	{
 		int score = 0;
-		
-		//Testing
-
+        
 		List<int> doubles = new();
 		foreach(Square square in squares)
 		{
@@ -105,7 +103,6 @@ public class Sudoku
 			} else
 			{
 				score++;
-		        Console.WriteLine(string.Join(", ", squares.Select(s => s.value)));
 			}
 		}
 
