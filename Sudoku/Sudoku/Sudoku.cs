@@ -22,17 +22,21 @@ public class Sudoku
 		}
 	}
 
-	public int Evaluate()
-	{
-		int score = 0;
-		for (int i = 0; i < 9; i++)
-		{
-			score += EvaluateRow(i);
-			score += EvaluateColumn(i);
-		}
+	// Returns new Evaluation with scores changed for the given rows and columns
+    public Evaluation Evaluate(int[] rows, int[] columns)
+    {
+        Evaluation evaluation = new();
 
-		return score;
-	}
+        foreach (int row in rows)
+        {
+			evaluation.RowScores[row] = EvaluateRow(row);
+        }
+
+        foreach (int column in columns)
+        {
+            evaluation.ColumnScores[column] += EvaluateColumn(column);
+        }
+    }
 
 	public void FillRandom()
 	{
@@ -230,4 +234,19 @@ public struct Coord
     }
 
     public int x, y;
+}
+
+public struct Evaluation
+{
+    public Dictionary<int, int> RowScores { get; } = new();
+	public Dictionary<int, int> ColumnScores { get; } = new();
+
+    public Evaluation()
+    {
+        for (int i = 0; i < 9; i++)
+        {
+            RowScores[i] = 0;
+            ColumnScores[i] = 0;
+        }
+    }
 }
