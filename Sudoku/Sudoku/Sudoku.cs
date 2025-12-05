@@ -23,7 +23,14 @@ public class Sudoku
 	}
 
 	// Returns new Evaluation with scores changed for the given rows and columns
-    public Evaluation Evaluate(int[] rows, int[] columns, Evaluation evaluation)
+    
+	public Evaluation Evaluate()
+	{
+        int[] range = Enumerable.Range(1, 9).ToArray();
+		return Evaluate(range, range, new Evaluation());
+	}
+	
+	public Evaluation Evaluate(int[] rows, int[] columns, Evaluation evaluation)
     {
         foreach (int row in rows)
         {
@@ -248,5 +255,10 @@ public struct Evaluation
             RowScores[i] = 0;
             ColumnScores[i] = 0;
         }
+    }
+
+	public int TotalScore()
+	{
+		return RowScores.Values.Sum() + ColumnScores.Values.Sum();
     }
 }
