@@ -43,7 +43,7 @@ namespace SudokuUnitTests
                 sudoku = builder.BuildSudokuFromText(sudokuString);
             }
 
-            Assert.IsTrue(sudoku.Evaluate() == expected);
+            Assert.IsTrue(sudoku.Evaluate().TotalScore() == expected);
         }
 
         [Test]

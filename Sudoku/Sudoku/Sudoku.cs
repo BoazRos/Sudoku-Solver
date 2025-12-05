@@ -5,6 +5,7 @@ using System.Linq;
 public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
+	public Evaluation Evaluation { get; set; }
 
 	public Sudoku()
 	{
@@ -24,25 +25,24 @@ public class Sudoku
 
 	// Returns new Evaluation with scores changed for the given rows and columns
     
-	public Evaluation Evaluate()
+	public void Evaluate()
 	{
-        int[] range = Enumerable.Range(1, 9).ToArray();
-		return Evaluate(range, range, new Evaluation());
+        int[] range = Enumerable.Range(0, 9).ToArray();
+		Evaluate(range, range);
 	}
 	
-	public Evaluation Evaluate(int[] rows, int[] columns, Evaluation evaluation)
+	public void Evaluate(int[] rows, int[] columns)
     {
         foreach (int row in rows)
         {
-			evaluation.RowScores[row] = EvaluateRow(row);
+			Evaluation.RowScores[row] = EvaluateRow(row);
         }
 
         foreach (int column in columns)
         {
-            evaluation.ColumnScores[column] = EvaluateColumn(column);
+            Evaluation.ColumnScores[column] = EvaluateColumn(column);
         }
     
-		return evaluation;
     }
 
 	public void FillRandom()
