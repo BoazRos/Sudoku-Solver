@@ -8,7 +8,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
     public override void Apply(Sudoku startSudoku)
     {
         Sudoku newSudoku = startSudoku;
-        Sudoku oldSudoku = null;
+        Sudoku oldSudoku = startSudoku;
         int duplicateScores = 0;
         int iteration = 0;
         const int S = 5;
@@ -30,7 +30,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
             
             oldSudoku = newSudoku;
 
-            if (duplicateScores >= MAX_DUPLICATES)
+            if (duplicateScores > MAX_DUPLICATES)
             {
                 for(int i = 0; i < S; i++)
                 {
