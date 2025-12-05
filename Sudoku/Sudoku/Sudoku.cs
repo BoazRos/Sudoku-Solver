@@ -23,10 +23,8 @@ public class Sudoku
 	}
 
 	// Returns new Evaluation with scores changed for the given rows and columns
-    public Evaluation Evaluate(int[] rows, int[] columns)
+    public Evaluation Evaluate(int[] rows, int[] columns, Evaluation evaluation)
     {
-        Evaluation evaluation = new();
-
         foreach (int row in rows)
         {
 			evaluation.RowScores[row] = EvaluateRow(row);
@@ -34,8 +32,10 @@ public class Sudoku
 
         foreach (int column in columns)
         {
-            evaluation.ColumnScores[column] += EvaluateColumn(column);
+            evaluation.ColumnScores[column] = EvaluateColumn(column);
         }
+    
+		return evaluation;
     }
 
 	public void FillRandom()
