@@ -73,7 +73,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
     private List<Sudoku> SingleSwitchedSudoku(Sudoku sudoku, int X, int Y)
     {
-        List<(int x, int y)> coords = new List<(int x, int y)>();
+        List<Coord> coords = new List<Coord>();
 
         for (int i = 0; i < 3; i++)
         {
@@ -81,11 +81,11 @@ public class IteratedLocalSearch : SudokuAlgorithm
             {
                 if (sudoku.Boxes[X, Y].Squares[i, j].isFixed)  continue;
                 
-                coords.Add((i, j));
+                coords.Add(new(i, j));
             }
         }
 
-        List<((int X, int Y) one, (int  x, int y) two)> couples = new List<((int X, int Y), (int  x, int y))>();
+        List<(Coord one, Coord two)> couples = new List<(Coord, Coord)>();
         for (int i = 0; i < coords.Count; i++)
         {
             for (int j = i + 1; j < coords.Count; j++)
@@ -98,9 +98,12 @@ public class IteratedLocalSearch : SudokuAlgorithm
         foreach (var currCouple in  couples)
         {
             Sudoku copySudoku = new Sudoku(sudoku);
+
+            copySudoku.Boxes[X, Y].Switch(currCouple.one, currCouple.two);
+            switchedSudokus.Add(copySudoku);
         }
         
-        return sudoku;
+        return switchedSudokus;
     }
 }
     
