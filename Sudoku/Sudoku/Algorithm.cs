@@ -22,6 +22,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
             
             if(oldSudoku.Evaluation.TotalScore() == newSudoku.Evaluation.TotalScore())
             {
+
                 duplicateScores++;
             }
             else
@@ -56,7 +57,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
         Sudoku newSudoku = new Sudoku();
 
         // Create all possible swaps within a box and choose the best one if it >= the score
-        List<Sudoku> allSwitches = new List<Sudoku>();
+        List<Sudoku> allSwitches = SingleSwitchedSudoku(sudoku, rowIndex, columnIndex);
 
         if (randomSwap)
         {
