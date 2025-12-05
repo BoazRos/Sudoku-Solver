@@ -1,6 +1,7 @@
 ﻿public abstract class SudokuAlgorithm
 {
     public abstract void Apply(Sudoku sudoku);
+    
 }
 
 public class IteratedLocalSearch : SudokuAlgorithm
@@ -69,5 +70,37 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
         return new Sudoku();
     }
-}
 
+    private List<Sudoku> SingleSwitchedSudoku(Sudoku sudoku, int X, int Y)
+    {
+        List<(int x, int y)> coords = new List<(int x, int y)>();
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (sudoku.Boxes[X, Y].Squares[i, j].isFixed)  continue;
+                
+                coords.Add((i, j));
+            }
+        }
+
+        List<((int X, int Y) one, (int  x, int y) two)> couples = new List<((int X, int Y), (int  x, int y))>();
+        for (int i = 0; i < coords.Count; i++)
+        {
+            for (int j = i + 1; j < coords.Count; j++)
+            {
+                couples.Add((coords[i], coords[j]));
+            }
+        }
+
+        List<Sudoku> switchedSudokus = new List<Sudoku>();
+        foreach (var currCouple in  couples)
+        {
+            Sudoku copySudoku = new Sudoku(sudoku);
+        }
+        
+        return sudoku;
+    }
+}
+    
