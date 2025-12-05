@@ -23,9 +23,22 @@ public class Sudoku
 		}
 	}
 
-	// Returns new Evaluation with scores changed for the given rows and columns
-    
-	public void Evaluate()
+	public Sudoku(Sudoku sudoku)
+	{
+		Boxes = new Box[3, 3];
+		for (int i = 0; i < 3; i++)
+		{
+			for (int j = 0; j < 3; j++)
+			{
+				Boxes[i, j] = new Box(sudoku.Boxes[i, j]);
+			}
+		}
+		Evaluation = sudoku.Evaluation;
+    }
+
+    // Returns new Evaluation with scores changed for the given rows and columns
+
+    public void Evaluate()
 	{
         int[] range = Enumerable.Range(0, 9).ToArray();
 		Evaluate(range, range);
@@ -144,6 +157,11 @@ public class Box
 				Squares[i, j] = new Square(value, isFixed);
 			}
 		}	
+	}
+
+	public Box(Box box)
+	{
+		Squares = box.Squares;
 	}
 
 	public void Switch(Coord posA, Coord posB)
