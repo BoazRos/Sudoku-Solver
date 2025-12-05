@@ -10,11 +10,15 @@ public class IteratedLocalSearch : SudokuAlgorithm
         Sudoku newSudoku = startSudoku;
         Sudoku oldSudoku = null;
         int duplicateScores = 0;
-        int S = 5;
+        int iteration = 0;
+        const int S = 5;
+        const int MAX_DUPLICATES = 0;
+        const int MAX_ITERATION = 10_000_000;
 
-        if (newSudoku.Evaluation.TotalScore() == 0) return;
         while (newSudoku.Evaluation.TotalScore() > 0)
         {
+            if (newSudoku.Evaluation.TotalScore() == 0 | iteration >= MAX_ITERATION) return;
+            
             if(oldSudoku.Evaluation.TotalScore() == newSudoku.Evaluation.TotalScore())
             {
                 duplicateScores++;
@@ -24,7 +28,9 @@ public class IteratedLocalSearch : SudokuAlgorithm
                 duplicateScores = 0;
             }
             
-            if (duplicateScores >= 100)
+            oldSudoku = newSudoku;
+
+            if (duplicateScores >= MAX_DUPLICATES)
             {
                 for(int i = 0; i < S; i++)
                 {
@@ -36,7 +42,8 @@ public class IteratedLocalSearch : SudokuAlgorithm
             {
                 newSudoku = Step(newSudoku, false);
             }
-                
+
+            iteration++; 
         }
     }
 
