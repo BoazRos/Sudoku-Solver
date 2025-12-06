@@ -176,7 +176,7 @@ public class Box
 
 	public void Switch(Coord posA, Coord posB)
 	{
-		Square temp = Squares[posA.x, posB.y];
+		Square temp = Squares[posA.x, posA.y];
 		Squares[posA.x, posA.y] = Squares[posB.x, posB.y];
 		Squares[posB.x, posB.y] = temp;
     }
