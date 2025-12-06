@@ -6,6 +6,7 @@
 
 public class IteratedLocalSearch : SudokuAlgorithm
 {
+    private readonly static Random _random = new Random();
     public override Sudoku Apply(Sudoku startSudoku)
     {
         Sudoku newSudoku = startSudoku;
@@ -18,7 +19,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
         while (newSudoku.Evaluation.TotalScore() > 0)
         {
-            if (newSudoku.Evaluation.TotalScore() == 0 | iteration >= MAX_ITERATION) return newSudoku;
+            if (newSudoku.Evaluation.TotalScore() == 0 || iteration >= MAX_ITERATION) return newSudoku;
             
             if(oldSudoku.Evaluation.TotalScore() == newSudoku.Evaluation.TotalScore())
             {
@@ -56,27 +57,23 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
     public Sudoku Step(Sudoku sudoku, bool randomSwap)
     {
-        Random rand = new Random();
-        int rowIndex = rand.Next(0, 2);
-        int columnIndex = rand.Next(0, 2);
-        Sudoku newSudoku = new Sudoku();
+        int rowIndex = _random.Next(0, 3);
+        int columnIndex = _random.Next(0, 3);
 
         // Create all possible swaps within a box and choose the best one if it better than the score
         List<Sudoku> allSwitches = SingleSwitchedSudoku(sudoku, rowIndex, columnIndex);
-        allSwitches.Add(sudoku);
+
+        if(allSwitches.Count == 0)
+            return sudoku;
 
         if (randomSwap)
-        {
-            int randomIndex = rand.Next(0, allSwitches.Count);
-            newSudoku = allSwitches[randomIndex];
-        }
-        else
-        {
-            newSudoku = allSwitches.MinBy(s => s.Evaluation.TotalScore());
-        }
+            return  allSwitches[_random.Next(allSwitches.Count)];
 
-
-        return newSudoku;
+        Sudoku newSudoku = allSwitches.MinBy(s => s.Evaluation.TotalScore());
+        if (newSudoku.Evaluation.TotalScore() <= sudoku.Evaluation.TotalScore())
+            return newSudoku;
+        
+        return sudoku;
     }
 
     private List<Sudoku> SingleSwitchedSudoku(Sudoku sudoku, int X, int Y)
@@ -87,7 +84,8 @@ public class IteratedLocalSearch : SudokuAlgorithm
         {
             for (int j = 0; j < 3; j++)
             {
-                if (sudoku.Boxes[X, Y].Squares[i, j].isFixed)  continue;
+                if (sudoku.Boxes[X, Y].Squares[i, j].isFixed)  
+                    continue;
                 
                 coords.Add(new(i, j));
             }

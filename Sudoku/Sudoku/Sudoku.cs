@@ -164,7 +164,14 @@ public class Box
 
 	public Box(Box box)
 	{
-		Squares = box.Squares;
+		Squares = new Square[3, 3];
+        for (int i = 0; i < 3; i++)
+		{
+			for(int j = 0; j < 3; j++)
+			{
+				Squares[i, j] = box.Squares[i, j];
+			}
+		}
 	}
 
 	public void Switch(Coord posA, Coord posB)
