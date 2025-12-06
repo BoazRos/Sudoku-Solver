@@ -5,12 +5,13 @@ using System.Linq;
 public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
-	public Evaluation Evaluation { get; set; }
+	public Evaluation Evaluation { get; set; } = new Evaluation();
 
 	public Sudoku()
 	{
 		FillEmpty();
-	}
+        Evaluate();
+    }
 	public Sudoku(int[][] sudokuInNumbers)
 	{
 		FillEmpty();
@@ -21,6 +22,8 @@ public class Sudoku
 				Boxes[i, j] = new Box(sudokuInNumbers[i * 3 + j]);
             }
 		}
+		
+		Evaluate();
 	}
 
 	public Sudoku(Sudoku sudoku)
@@ -263,12 +266,15 @@ public struct Coord
 
 public struct Evaluation
 {
-    public Dictionary<int, int> RowScores { get; } = new();
-	public Dictionary<int, int> ColumnScores { get; } = new();
+    public Dictionary<int, int> RowScores { get; } 
+	public Dictionary<int, int> ColumnScores { get; }
 
     public Evaluation()
     {
-        for (int i = 0; i < 9; i++)
+        RowScores = new Dictionary<int, int>();
+		ColumnScores = new Dictionary<int, int>();
+		
+		for (int i = 0; i < 9; i++)
         {
             RowScores[i] = 0;
             ColumnScores[i] = 0;

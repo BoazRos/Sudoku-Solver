@@ -1,28 +1,27 @@
 ﻿public abstract class SudokuAlgorithm
 {
-    public abstract void Apply(Sudoku sudoku);
+    public abstract Sudoku Apply(Sudoku sudoku);
     
 }
 
 public class IteratedLocalSearch : SudokuAlgorithm
 {
-    public override void Apply(Sudoku startSudoku)
+    public override Sudoku Apply(Sudoku startSudoku)
     {
         Sudoku newSudoku = startSudoku;
         Sudoku oldSudoku = startSudoku;
         int duplicateScores = 0;
         int iteration = 0;
         const int S = 5;
-        const int MAX_DUPLICATES = 0;
+        const int MAX_DUPLICATES = 5;
         const int MAX_ITERATION = 10_000_000;
 
         while (newSudoku.Evaluation.TotalScore() > 0)
         {
-            if (newSudoku.Evaluation.TotalScore() == 0 | iteration >= MAX_ITERATION) return;
+            if (newSudoku.Evaluation.TotalScore() == 0 | iteration >= MAX_ITERATION) return newSudoku;
             
             if(oldSudoku.Evaluation.TotalScore() == newSudoku.Evaluation.TotalScore())
             {
-
                 duplicateScores++;
             }
             else
@@ -46,7 +45,13 @@ public class IteratedLocalSearch : SudokuAlgorithm
             }
 
             iteration++; 
+            if(iteration % 20_000 == 0)
+            {
+                Console.WriteLine($"{iteration} iterations : Score is {newSudoku.Evaluation.TotalScore()}");
+            }
         }
+
+        return null;
     }
 
     public Sudoku Step(Sudoku sudoku, bool randomSwap)
@@ -56,8 +61,9 @@ public class IteratedLocalSearch : SudokuAlgorithm
         int columnIndex = rand.Next(0, 2);
         Sudoku newSudoku = new Sudoku();
 
-        // Create all possible swaps within a box and choose the best one if it >= the score
+        // Create all possible swaps within a box and choose the best one if it better than the score
         List<Sudoku> allSwitches = SingleSwitchedSudoku(sudoku, rowIndex, columnIndex);
+        allSwitches.Add(sudoku);
 
         if (randomSwap)
         {
@@ -66,10 +72,11 @@ public class IteratedLocalSearch : SudokuAlgorithm
         }
         else
         {
-            newSudoku = allSwitches.MaxBy(s => s.Evaluation);
+            newSudoku = allSwitches.MinBy(s => s.Evaluation.TotalScore());
         }
 
-        return new Sudoku();
+
+        return newSudoku;
     }
 
     private List<Sudoku> SingleSwitchedSudoku(Sudoku sudoku, int X, int Y)
