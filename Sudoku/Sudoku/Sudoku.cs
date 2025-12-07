@@ -2,6 +2,7 @@
 using System.Linq;
 
 //A intire sudoku with 9 boxes
+//Note that everything is zero indexed
 public class Sudoku
 {
 	public Box[,] Boxes { get; set; }
@@ -12,6 +13,7 @@ public class Sudoku
 		FillEmpty();
         Evaluate();
     }
+
 	public Sudoku(int[][] sudokuInNumbers)
 	{
 		FillEmpty();
@@ -26,7 +28,8 @@ public class Sudoku
 		Evaluate();
 	}
 
-	public Sudoku(Sudoku sudoku)
+    //Copy constructor
+    public Sudoku(Sudoku sudoku)
 	{
 		Boxes = new Box[3, 3];
 		for (int i = 0; i < 3; i++)
@@ -39,15 +42,15 @@ public class Sudoku
 		Evaluation = sudoku.Evaluation;
     }
 
-    // Returns new Evaluation with scores changed for the given rows and columns
-
+    //Evaluates all rows and columns
     public void Evaluate()
 	{
         int[] range = Enumerable.Range(0, 9).ToArray();
 		Evaluate(range, range);
 	}
-	
-	public void Evaluate(int[] rows, int[] columns)
+
+    //Evaluates only the given rows and columns
+    public void Evaluate(int[] rows, int[] columns)
     {
         foreach (int row in rows)
         {
@@ -61,7 +64,8 @@ public class Sudoku
     
     }
 
-	public void FillRandom()
+    //Fills all empty squares with random numbers that are not already used in the box
+    public void FillRandom()
 	{
         Box[] allBoxes = Boxes.Cast<Box>().ToArray();
         foreach(Box box in allBoxes)
@@ -70,7 +74,8 @@ public class Sudoku
 		}
 	}
 
-	public void FillEmpty()
+    //Fills all empty squares with empty Square structs
+    public void FillEmpty()
 	{
         Boxes = new Box[3, 3];
 
@@ -84,7 +89,7 @@ public class Sudoku
         }
     }
 
-    //Zero indexed
+    // Evaluates a row and returns the number of duplicates or empty squares
     public int EvaluateRow(int row)
 	{
         int boxRow = row / 3;
@@ -93,7 +98,7 @@ public class Sudoku
 		return EvaluateUnit(row, boxes, getSquaresInBox);
 	}
 
-    //Zero indexed
+    // Evaluates a column and returns the number of duplicates or empty squares
     public int EvaluateColumn(int column)
 	{
         int boxColum = column / 3;
@@ -102,8 +107,8 @@ public class Sudoku
         return EvaluateUnit(column, boxes, getSquaresInBox);
     }
 
-	//Zero indexed
-	private int EvaluateUnit(int index, Box[] boxes, Func<Box, int, Square[]> getSquaresInBox)
+    // Eveluates a unit (row or column) given the boxes that contain it and a function to get the squares in the box
+    private int EvaluateUnit(int index, Box[] boxes, Func<Box, int, Square[]> getSquaresInBox)
 	{
 		int unitIndex = index % 3;
         Square[] squares = new Square[0];
@@ -116,7 +121,9 @@ public class Sudoku
 
 		return EvaluateUnitSquares(squares);	
 	}
-	private int EvaluateUnitSquares(Square[] squares)
+
+    // This evaluates an array of 9 squares and returns the number of duplicates or empty squares
+    private int EvaluateUnitSquares(Square[] squares)
 	{
 		int score = 0;
         
@@ -147,7 +154,8 @@ public class Box
 		Squares = new Square[3, 3];
     }
 
-	public Box(int[] values)
+    //Takes an array of 9 integers representing the box
+    public Box(int[] values)
 	{
 		Squares = new Square[3, 3];
         
@@ -162,7 +170,8 @@ public class Box
 		}	
 	}
 
-	public Box(Box box)
+    //Copy constructor
+    public Box(Box box)
 	{
 		Squares = new Square[3, 3];
         for (int i = 0; i < 3; i++)
@@ -174,14 +183,16 @@ public class Box
 		}
 	}
 
-	public void Switch(Coord posA, Coord posB)
+    //Switches the values of two squares
+    public void Switch(Coord posA, Coord posB)
 	{
 		Square temp = Squares[posA.x, posA.y];
 		Squares[posA.x, posA.y] = Squares[posB.x, posB.y];
 		Squares[posB.x, posB.y] = temp;
     }
 
-	public void FillRandom()
+    // Fills empty squares with random numbers that are not already used in the box
+    public void FillRandom()
     {
         Random random = new();
         Square[] allSquares = GetRow(0).Concat(GetRow(1).Concat(GetRow(2))).ToArray();
@@ -233,6 +244,9 @@ public class Box
 public struct Square
 {
 
+    public int value { get; private set; }
+	public bool isFixed;
+	
 	//Zero is used for an empty value
 	public Square()
 	{
@@ -255,22 +269,21 @@ public struct Square
 		if (!isFixed) this.value = value;
 		else throw new Exception("A fixed value should not be changed");
 	}
-
-    public int value { get; private set; }
-	public bool isFixed;
 }
 
+//A simple coordinate struct
 public struct Coord
 {
+    public int x, y;
 	public Coord(int x, int y)
 	{
 		this.x = x;
 		this.y = y;
     }
 
-    public int x, y;
 }
 
+//Holds the evaluation scores for rows and columns. This is so you can easily update only the changed rows and columns
 public struct Evaluation
 {
     public Dictionary<int, int> RowScores { get; } 

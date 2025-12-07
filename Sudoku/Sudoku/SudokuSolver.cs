@@ -1,5 +1,7 @@
 ﻿using System;
 
+
+// A simple solver class that connects a Sudoku with a solving algorithm
 public class SudokuSolver
 {
 	Sudoku Sudoku { get; set; }
