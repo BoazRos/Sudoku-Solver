@@ -13,7 +13,9 @@ public class IteratedLocalSearch : SudokuAlgorithm
         // We need to keep track of the old and new value to detect stagnation, by checking difference in score.
         // If we detect stagnation, we perform S random swaps to escape local minima.
         // Max iterations is also set to avoid infinite loops.
+        //Fill the sudoku randomly at the start
 
+        startSudoku.FillRandom();
         Sudoku newSudoku = startSudoku;
         Sudoku oldSudoku = startSudoku;
 
@@ -22,7 +24,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
         int duplicateScores = 0;    
         int iteration = 0;
         const int S = 5;
-        const int MAX_DUPLICATES = 5;
+        const int MAX_DUPLICATES = 100;
         const int MAX_ITERATION = 10_000_000;
 
         //Check if the sudoku is solved or max iterations is reached, if not, continue the process
@@ -39,7 +41,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
             }
 
             //update old sudoku
-            oldSudoku = newSudoku;
+            oldSudoku = new Sudoku(newSudoku);
 
             //If we have too many duplicate scores, perform S random swaps to escape local minima
             if (duplicateScores > MAX_DUPLICATES)
@@ -60,9 +62,10 @@ public class IteratedLocalSearch : SudokuAlgorithm
             iteration++;
 
             //For testing purposes only
-            if (iteration % 20_000 == 0)
+            if (iteration % 1000 == 0)
             {
                 Console.WriteLine($"{iteration} iterations : Score is {newSudoku.Evaluation.TotalScore()}");
+                //newSudoku.Print();
             }
         }
 
@@ -82,9 +85,10 @@ public class IteratedLocalSearch : SudokuAlgorithm
             return sudoku;
 
         if (randomSwap)
-            return  allSwitches[_random.Next(allSwitches.Count)];
+            return allSwitches[_random.Next(allSwitches.Count)];
 
         Sudoku newSudoku = allSwitches.MinBy(s => s.Evaluation.TotalScore());
+        int[] evaluations = allSwitches.Select(s => s.Evaluation.TotalScore()).ToArray();
         if (newSudoku.Evaluation.TotalScore() <= sudoku.Evaluation.TotalScore())
             return newSudoku;
         
@@ -119,18 +123,17 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
         // Create new sudokus (hard copies) with each possible switch
         List<Sudoku> switchedSudokus = new List<Sudoku>();
-        foreach (var currCouple in  couples)
+        foreach (var currCouple in couples)
         {
             Sudoku copySudoku = new Sudoku(sudoku);
 
             copySudoku.Boxes[X, Y].Switch(currCouple.one, currCouple.two);
             copySudoku.Evaluate();
             
+            bool test = copySudoku == sudoku;
+
             //do not add if the score is smaller than the original score.
-            if (copySudoku.Evaluation.TotalScore() >= sudoku.Evaluation.TotalScore())
-            {
-                switchedSudokus.Add(copySudoku);
-            }
+            switchedSudokus.Add(copySudoku);
         }
         
         return switchedSudokus;

@@ -28,6 +28,34 @@ public class Sudoku
 		Evaluate();
 	}
 
+    public void Print()
+    {
+        for (int boxRow = 0; boxRow < 3; boxRow++)
+        {
+            Console.WriteLine("+-------+-------+-------+");
+
+            for (int row = 0; row < 3; row++)
+            {
+                Console.Write("|");
+
+                for (int boxCol = 0; boxCol < 3; boxCol++)
+                {
+                    for (int col = 0; col < 3; col++)
+                    {
+                        int value = Boxes[boxRow, boxCol].Squares[row, col].value;
+                        Console.Write(" " + (value == 0 ? "." : value.ToString()) + " ");
+                    }
+
+                    Console.Write("|");
+                }
+
+                Console.WriteLine();
+            }
+        }
+
+        Console.WriteLine("+-------+-------+-------+");
+    }
+
     //Copy constructor
     public Sudoku(Sudoku sudoku)
 	{
@@ -39,7 +67,8 @@ public class Sudoku
 				Boxes[i, j] = new Box(sudoku.Boxes[i, j]);
 			}
 		}
-		Evaluation = sudoku.Evaluation;
+		Evaluation copyEvaluation = new Evaluation(sudoku.Evaluation);
+		Evaluation = copyEvaluation;
     }
 
     //Evaluates all rows and columns
@@ -301,7 +330,23 @@ public struct Evaluation
         }
     }
 
-	public int TotalScore()
+	public Evaluation(Evaluation evaluation)
+	{
+        RowScores = new Dictionary<int, int>();
+        ColumnScores = new Dictionary<int, int>();
+
+        foreach (int key in evaluation.RowScores.Keys)
+		{
+			RowScores[key] = evaluation.RowScores[key];
+        }
+		
+		foreach (int key in evaluation.ColumnScores.Keys)
+		{
+            ColumnScores[key] = evaluation.ColumnScores[key];
+        }
+    }
+
+    public int TotalScore()
 	{
 		return RowScores.Values.Sum() + ColumnScores.Values.Sum();
     }
