@@ -124,10 +124,13 @@ public class IteratedLocalSearch : SudokuAlgorithm
             Sudoku copySudoku = new Sudoku(sudoku);
 
             copySudoku.Boxes[X, Y].Switch(currCouple.one, currCouple.two);
-
-            //Evaluate only the affected rows and columns here
-
-            switchedSudokus.Add(copySudoku);
+            copySudoku.Evaluate();
+            
+            //do not add if the score is smaller than the original score.
+            if (copySudoku.Evaluation.TotalScore() >= sudoku.Evaluation.TotalScore())
+            {
+                switchedSudokus.Add(copySudoku);
+            }
         }
         
         return switchedSudokus;
