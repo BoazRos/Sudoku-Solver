@@ -13,8 +13,9 @@
             "8 7 3 0 0 0 1 6 0 " +
             "4 5 0 0 0 0 0 0 0 " +
             "0 0 0 0 0 0 3 4 0";
-
-        ApplyIteratedLocalSearchSimple(sudokuString);
+    
+        consoleProgram();
+        // ApplyIteratedLocalSearchSimple(sudokuString);
     }
 
     //Function to apply Iterated Local Search algorithm on a sudoku string
@@ -22,6 +23,25 @@
     {
         SudokuBuilder builder = new();
         Sudoku sudoku = builder.BuildSudokuFromText(sudokuString);
+        SudokuAlgorithm algorithm = new IteratedLocalSearch();
+        Sudoku solved = algorithm.Apply(sudoku);
+        solved.Print();
+        Console.WriteLine(solved.Evaluation.TotalScore());
+    }
+
+    public static void consoleProgram()
+    {
+        SudokuBuilder builder = new();
+
+        string sudokuString = "";
+        while (sudokuString.Length == 0)
+        {
+            Console.WriteLine("Give a Sudoku");
+            sudokuString = Console.ReadLine().Trim();
+        }
+        
+        Sudoku sudoku = builder.BuildSudokuFromCursusText(sudokuString);
+        // sudoku.Print();
         SudokuAlgorithm algorithm = new IteratedLocalSearch();
         Sudoku solved = algorithm.Apply(sudoku);
         solved.Print();
