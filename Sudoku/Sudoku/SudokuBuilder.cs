@@ -15,7 +15,7 @@
     // . . . | . . . | . . .
 
 
-    //Builds a suduku from a text representation
+    //Builds a sudoku from a text representation
     public Sudoku BuildSudokuFromText(string text)
     {
         int[] numbers = text.Split(' ').Select(x => Convert.ToInt32(x)).ToArray();

@@ -1,7 +1,7 @@
 ﻿using System.Data.Common;
 using System.Linq;
 
-//A intire sudoku with 9 boxes
+//An entire sudoku with 9 boxes
 //Note that everything is zero indexed
 public class Sudoku
 {
@@ -107,7 +107,7 @@ public class Sudoku
         return EvaluateUnit(column, boxes, getSquaresInBox);
     }
 
-    // Eveluates a unit (row or column) given the boxes that contain it and a function to get the squares in the box
+    // Evaluates a unit (row or column) given the boxes that contain it and a function to get the squares in the box
     private int EvaluateUnit(int index, Box[] boxes, Func<Box, int, Square[]> getSquaresInBox)
 	{
 		int unitIndex = index % 3;
@@ -144,7 +144,7 @@ public class Sudoku
 	}
 }
 
-//3x3 box that has to contain al 9 numbers
+//3x3 box that has to contain all 9 numbers
 public class Box
 {
 	public Square[,] Squares { get; set; }

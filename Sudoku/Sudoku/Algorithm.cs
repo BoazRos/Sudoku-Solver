@@ -16,7 +16,10 @@ public class IteratedLocalSearch : SudokuAlgorithm
 
         Sudoku newSudoku = startSudoku;
         Sudoku oldSudoku = startSudoku;
-        int duplicateScores = 0;
+
+        // The amount of times a new iteration has led to the same score, if this has reached the max duplicates,
+        // then the algorithm has stagnated.
+        int duplicateScores = 0;    
         int iteration = 0;
         const int S = 5;
         const int MAX_DUPLICATES = 5;
@@ -114,7 +117,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
             }
         }
 
-        // Create new sudokus (hard copy's) with each possible switch
+        // Create new sudokus (hard copies) with each possible switch
         List<Sudoku> switchedSudokus = new List<Sudoku>();
         foreach (var currCouple in  couples)
         {
