@@ -32,7 +32,7 @@ public class Sudoku
     {
         for (int boxRow = 0; boxRow < 3; boxRow++)
         {
-            Console.WriteLine("+-------+-------+-------+");
+            Console.WriteLine("+---------+---------+---------+");
 
             for (int row = 0; row < 3; row++)
             {
@@ -53,7 +53,7 @@ public class Sudoku
             }
         }
 
-        Console.WriteLine("+-------+-------+-------+");
+        Console.WriteLine("+---------+---------+---------+");
     }
 
     //Copy constructor
