@@ -59,7 +59,7 @@ public static class Program
         SudokuBuilder builder = new();
         Sudoku sudoku = builder.BuildSudokuFromText(sudokuString);
         SudokuAlgorithm algorithm = new IteratedLocalSearch();
-        Sudoku solved = algorithm.Apply(sudoku);
+        (Sudoku solved, int iterations) = algorithm.Apply(sudoku);
         solved.Print();
         Console.WriteLine(solved.Evaluation.TotalScore());
     }
@@ -97,12 +97,12 @@ public static class Program
         Stopwatch timer =  new Stopwatch();
         timer.Start();
         SudokuAlgorithm algorithm = new IteratedLocalSearch();
-        Sudoku solved = algorithm.Apply(sudoku);
+        (Sudoku solved, int iterations) = algorithm.Apply(sudoku);
         timer.Stop();
         
         TimeSpan timeTaken = timer.Elapsed;
         Console.WriteLine("\nSolved Output:");
         solved.Print();
-        Console.WriteLine($"With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
+        Console.WriteLine($"Solved in {iterations} iterations. With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
     }
 }

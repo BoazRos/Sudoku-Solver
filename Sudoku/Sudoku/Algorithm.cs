@@ -1,6 +1,6 @@
 ﻿public abstract class SudokuAlgorithm
 {
-    public abstract Sudoku Apply(Sudoku sudoku);
+    public abstract (Sudoku, int) Apply(Sudoku sudoku);
     
 }
 
@@ -8,7 +8,7 @@
 public class IteratedLocalSearch : SudokuAlgorithm
 {
     private readonly static Random _random = new Random();
-    public override Sudoku Apply(Sudoku startSudoku)
+    public override (Sudoku, int) Apply(Sudoku startSudoku)
     {
         // We need to keep track of the old and new value to detect stagnation, by checking difference in score.
         // If we detect stagnation, we perform S random swaps to escape local minima.
@@ -23,7 +23,7 @@ public class IteratedLocalSearch : SudokuAlgorithm
         // then the algorithm has stagnated.
         int duplicateScores = 0;    
         int iteration = 0;
-        const int S = 5;
+        const int S = 10;
         const int MAX_DUPLICATES = 50;
         const int MAX_ITERATION = 200_000;
 
@@ -62,15 +62,15 @@ public class IteratedLocalSearch : SudokuAlgorithm
             iteration++;
 
             //For testing purposes only
-            if (iteration % 1000 == 0)
-            {
-                Console.WriteLine($"{iteration} iterations : Score is {newSudoku.Evaluation.TotalScore()}");
-                //newSudoku.Print();
-            }
+            // if (iteration % 1000 == 0)
+            // {
+            //     Console.WriteLine($"{iteration} iterations : Score is {newSudoku.Evaluation.TotalScore()}");
+            //     //newSudoku.Print();
+            // }
         }
         
-        Console.WriteLine($"{iteration} iterations");
-        return newSudoku;
+        // Console.WriteLine($"{iteration} iterations");
+        return (newSudoku, iteration);
     }
 
     public Sudoku Step(Sudoku sudoku, bool randomSwap)
