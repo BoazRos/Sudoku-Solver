@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Runtime.InteropServices.Marshalling;
 
 public static class Program 
 {    
@@ -24,7 +25,7 @@ public static class Program
         while (running)
         {
             Console.Clear();
-            consoleProgram();   // Your main program logic here
+            consoleAverage();   // Your main program logic here
 
             while (Console.KeyAvailable) // clear leftover keys
                 Console.ReadKey(true);
@@ -105,4 +106,59 @@ public static class Program
         solved.Print();
         Console.WriteLine($"Solved in {iterations} iterations. With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
     }
+
+    public static void consoleAverage()
+    {
+        const int MAX_RUNS = 50;
+        SudokuBuilder builder = new();
+
+        string sudokuString = "";
+        while (sudokuString.Length == 0)
+        {
+            Console.Clear();
+            Console.WriteLine("Give a Sudoku");
+            sudokuString = Console.ReadLine().Trim();
+        }
+
+        Sudoku sudoku;
+        try
+        {
+           sudoku = builder.BuildSudokuFromCursusText(sudokuString);
+        }
+        catch
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Error.WriteLine("Something went wrong");
+            Console.ResetColor();
+            return;
+        }
+
+        Console.WriteLine(new string('_', Console.WindowWidth));
+        
+        Console.WriteLine("Input:");
+        sudoku.Print();
+
+        Stopwatch timer =  new Stopwatch();
+        timer.Start();
+        SudokuAlgorithm algorithm = new IteratedLocalSearch();
+
+        List<int> iterations = new List<int>();
+
+        for (int i = 0; i < MAX_RUNS; i++)
+        {
+            (Sudoku solved, int iter) = algorithm.Apply(sudoku);
+            iterations.Add(iter);
+            if (i%10 == 0)
+            {
+                Console.WriteLine($"Amount solved: {i}");
+            }
+        }
+        double average = iterations.Average();
+        timer.Stop();
+        
+        TimeSpan timeTaken = timer.Elapsed;
+        Console.WriteLine($"\nAverage Iterations: {average} iterations");
+        Console.WriteLine($"With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
+    }
+
 }
