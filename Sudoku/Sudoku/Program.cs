@@ -25,6 +25,7 @@ public static class Program
         while (running)
         {
             Console.Clear();
+            
             //consoleAverage() for the average amount of iteration of 50 runs
             //consoleProgram() for the amount of iterations of a single run with more details
             consoleAverage();   // Your main program logic here

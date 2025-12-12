@@ -23,8 +23,8 @@ public class IteratedLocalSearch : SudokuAlgorithm
         // then the algorithm has stagnated.
         int duplicateScores = 0;    
         int iteration = 0;
-        const int S = 10;
-        const int MAX_DUPLICATES = 25;
+        const int S = 15;
+        const int MAX_DUPLICATES = 50;
         const int MAX_ITERATION = 200_000;
 
         //Check if the sudoku is solved or max iterations is reached, if not, continue the process
