@@ -14,7 +14,40 @@
             "4 5 0 0 0 0 0 0 0 " +
             "0 0 0 0 0 0 3 4 0";
     
-        consoleProgram();
+        // consoleProgram();
+        
+        bool running = true;
+        bool paused = false;
+
+        while (running)
+        {
+            Console.Clear();
+            consoleProgram();   // Your main program logic here
+
+            while (Console.KeyAvailable) // clear leftover keys
+                Console.ReadKey(true);
+            
+            // Console.WriteLine();
+            paused = true;
+            Console.WriteLine("Press ENTER to solve a new Sudoku, or ESC/Q to exit...");
+            while (paused)
+            {
+                ConsoleKey key = Console.ReadKey(true).Key;
+
+                if (key == ConsoleKey.Escape || key == ConsoleKey.Q)
+                {
+                    paused = false;
+                    running = false;
+                }
+                else if (key == ConsoleKey.Enter)
+                {
+                    paused = false;
+                }
+            }
+        }
+
+        Console.WriteLine("Sudoku Solver exited. Goodbye!");
+        
         // ApplyIteratedLocalSearchSimple(sudokuString);
     }
 
@@ -36,15 +69,34 @@
         string sudokuString = "";
         while (sudokuString.Length == 0)
         {
+            Console.Clear();
             Console.WriteLine("Give a Sudoku");
             sudokuString = Console.ReadLine().Trim();
         }
+
+        Sudoku sudoku;
+        try
+        {
+           sudoku = builder.BuildSudokuFromCursusText(sudokuString);
+        }
+        catch
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Error.WriteLine("Something went wrong");
+            Console.ResetColor();
+            return;
+        }
+
+        Console.WriteLine(new string('_', Console.WindowWidth));
         
-        Sudoku sudoku = builder.BuildSudokuFromCursusText(sudokuString);
-        // sudoku.Print();
+        Console.WriteLine("Input:");
+        sudoku.Print();
+        
         SudokuAlgorithm algorithm = new IteratedLocalSearch();
         Sudoku solved = algorithm.Apply(sudoku);
+
+        Console.WriteLine("\nSolved Output:");
         solved.Print();
-        Console.WriteLine(solved.Evaluation.TotalScore());
+        Console.WriteLine($"With a score of: {solved.Evaluation.TotalScore()}");
     }
 }

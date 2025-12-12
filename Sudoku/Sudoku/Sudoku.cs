@@ -1,5 +1,7 @@
 ﻿using System.Data.Common;
+using System.IO.Compression;
 using System.Linq;
+using System.Text;
 
 //An entire sudoku with 9 boxes
 //Note that everything is zero indexed
@@ -30,30 +32,45 @@ public class Sudoku
 
     public void Print()
     {
+	    // Console.BackgroundColor = ConsoleColor.White;
+	    // Console.ForegroundColor = ConsoleColor.Black;
+	    
+	    ConsoleColor originalBg = Console.BackgroundColor;
+	    ConsoleColor originalFg = Console.ForegroundColor;
+	    
+	    StringBuilder sudokuBox = new();
+	    
         for (int boxRow = 0; boxRow < 3; boxRow++)
         {
-            Console.WriteLine("+---------+---------+---------+");
+            sudokuBox.AppendLine("+─────────+─────────+─────────+");
 
             for (int row = 0; row < 3; row++)
             {
-                Console.Write("|");
+	            // StringBuilder line = new StringBuilder();
+                sudokuBox.Append("│");
 
                 for (int boxCol = 0; boxCol < 3; boxCol++)
                 {
                     for (int col = 0; col < 3; col++)
                     {
                         int value = Boxes[boxRow, boxCol].Squares[row, col].value;
-                        Console.Write(" " + (value == 0 ? "." : value.ToString()) + " ");
+                        
+                        sudokuBox.Append(" " + (value == 0 ? "•" : value.ToString()) + " ");
                     }
 
-                    Console.Write("|");
+                    sudokuBox.Append("│");
                 }
 
-                Console.WriteLine();
+                sudokuBox.AppendLine();
             }
         }
 
-        Console.WriteLine("+---------+---------+---------+");
+        sudokuBox.AppendLine("+─────────+─────────+─────────+");
+        
+        Console.WriteLine( sudokuBox.ToString());
+        
+        Console.ResetColor();
+        
     }
 
     //Copy constructor
