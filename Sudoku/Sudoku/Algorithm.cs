@@ -68,7 +68,8 @@ public class IteratedLocalSearch : SudokuAlgorithm
                 //newSudoku.Print();
             }
         }
-
+        
+        Console.WriteLine($"{iteration} iterations");
         return newSudoku;
     }
 

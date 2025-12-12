@@ -1,4 +1,6 @@
-﻿public static class Program 
+﻿using System.Diagnostics;
+
+public static class Program 
 {    
     public static void Main()
     {
@@ -91,12 +93,16 @@
         
         Console.WriteLine("Input:");
         sudoku.Print();
-        
+
+        Stopwatch timer =  new Stopwatch();
+        timer.Start();
         SudokuAlgorithm algorithm = new IteratedLocalSearch();
         Sudoku solved = algorithm.Apply(sudoku);
-
+        timer.Stop();
+        
+        TimeSpan timeTaken = timer.Elapsed;
         Console.WriteLine("\nSolved Output:");
         solved.Print();
-        Console.WriteLine($"With a score of: {solved.Evaluation.TotalScore()}");
+        Console.WriteLine($"With a time of: {timeTaken.ToString(@"mm\:ss\.ff")}");
     }
 }
