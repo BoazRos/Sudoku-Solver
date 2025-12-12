@@ -23,12 +23,12 @@ public class IteratedLocalSearch : SudokuAlgorithm
         // then the algorithm has stagnated.
         int duplicateScores = 0;    
         int iteration = 0;
-        const int S = 10;
+        const int S = 5;
         const int MAX_DUPLICATES = 50;
-        const int MAX_ITERATION = 10_000_000;
+        const int MAX_ITERATION = 200_000;
 
         //Check if the sudoku is solved or max iterations is reached, if not, continue the process
-        while (newSudoku.Evaluation.TotalScore() > 0 || iteration >= MAX_ITERATION)
+        while (newSudoku.Evaluation.TotalScore() > 0 && iteration < MAX_ITERATION)
         {
             //check for duplicate scores
             if (oldSudoku.Evaluation.TotalScore() == newSudoku.Evaluation.TotalScore())
